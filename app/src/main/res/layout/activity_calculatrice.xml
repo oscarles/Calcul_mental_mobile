@@ -49,6 +49,15 @@
             app:trackThickness="10dp" />
 
         <TextView
+            android:id="@+id/text_combo"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:textSize="20sp"
+            android:visibility="invisible"
+            tools:text="🔥 ×2 COMBO" />
+
+        <TextView
             android:id="@+id/text_question"
             android:layout_width="match_parent"
             android:layout_height="0dp"

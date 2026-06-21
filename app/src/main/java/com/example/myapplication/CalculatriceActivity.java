@@ -28,21 +28,18 @@ import androidx.core.view.WindowInsetsCompat;
 
 import com.google.android.material.progressindicator.LinearProgressIndicator;
 
-/**
- * Écran de jeu : calculs aléatoires (les 4 opérations), saisie de la réponse,
- * chrono par calcul, feedback couleur + vibration, gestion des vies (cœurs) et
- * du score. À la fin de la partie, on enregistre le score en base SQLite.
- */
 public class CalculatriceActivity extends AppCompatActivity {
 
     private static final int VIES_DEPART = 3;
     private static final long TEMPS_PAR_CALCUL_MS = 8000L;
     private static final int BARRE_MAX = 1000;
+    private static final int SEUIL_COMBO = 3;   // bonnes réponses d'affilée pour activer ×2
 
     private View rootJeu;
     private TextView textViewVies;
     private TextView textViewScore;
     private TextView textViewQuestion;
+    private TextView textViewCombo;
     private EditText editReponse;
     private LinearProgressIndicator barreTemps;
 
@@ -55,6 +52,9 @@ public class CalculatriceActivity extends AppCompatActivity {
     private int score = 0;
     private int reponseAttendue = 0;
     private boolean partieTerminee = false;
+
+    private int comboActuel = 0;      // bonnes réponses consécutives
+    private boolean comboActif = false;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -70,24 +70,20 @@ public class CalculatriceActivity extends AppCompatActivity {
 
         dbHelper = new ScoreDbHelper(this);
         VibratorManager vm = (VibratorManager) getSystemService(Context.VIBRATOR_MANAGER_SERVICE);
-        if (vm != null) {
-            vibrator = vm.getDefaultVibrator();
-        }
+        if (vm != null) vibrator = vm.getDefaultVibrator();
 
-        rootJeu = findViewById(R.id.root_jeu);
-        textViewVies = findViewById(R.id.text_vies);
-        textViewScore = findViewById(R.id.text_score);
+        rootJeu        = findViewById(R.id.root_jeu);
+        textViewVies   = findViewById(R.id.text_vies);
+        textViewScore  = findViewById(R.id.text_score);
         textViewQuestion = findViewById(R.id.text_question);
-        editReponse = findViewById(R.id.edit_reponse);
-        barreTemps = findViewById(R.id.time_bar);
+        textViewCombo  = findViewById(R.id.text_combo);
+        editReponse    = findViewById(R.id.edit_reponse);
+        barreTemps     = findViewById(R.id.time_bar);
         Button boutonValider = findViewById(R.id.bouton_valider);
 
         boutonValider.setOnClickListener(v -> validerReponse());
         editReponse.setOnEditorActionListener((v, actionId, event) -> {
-            if (actionId == EditorInfo.IME_ACTION_DONE) {
-                validerReponse();
-                return true;
-            }
+            if (actionId == EditorInfo.IME_ACTION_DONE) { validerReponse(); return true; }
             return false;
         });
 
@@ -95,36 +91,31 @@ public class CalculatriceActivity extends AppCompatActivity {
         genererQuestion();
     }
 
-    /** Génère un calcul aléatoire parmi les 4 opérations puis lance le chrono. */
     private void genererQuestion() {
         GenerateurCalcul.Calcul calcul = generateur.genererCalcul();
         reponseAttendue = calcul.reponse;
-
         textViewQuestion.setText(calcul.affichage());
         editReponse.setText("");
         editReponse.requestFocus();
         demarrerChrono();
     }
 
-    /** (Re)lance le compte à rebours pour le calcul courant. */
     private void demarrerChrono() {
-        if (chrono != null) {
-            chrono.cancel();
-        }
+        if (chrono != null) chrono.cancel();
         barreTemps.setProgress(BARRE_MAX);
         chrono = new CountDownTimer(TEMPS_PAR_CALCUL_MS, 30L) {
             @Override
             public void onTick(long millisUntilFinished) {
-                int progres = (int) (millisUntilFinished * BARRE_MAX / TEMPS_PAR_CALCUL_MS);
-                barreTemps.setProgress(progres);
+                barreTemps.setProgress(
+                        (int) (millisUntilFinished * BARRE_MAX / TEMPS_PAR_CALCUL_MS));
             }
-
             @Override
             public void onFinish() {
                 barreTemps.setProgress(0);
                 if (!partieTerminee) {
                     Toast.makeText(CalculatriceActivity.this,
                             R.string.jeu_temps_ecoule, Toast.LENGTH_SHORT).show();
+                    reinitialiserCombo();
                     perdreVie();
                 }
             }
@@ -133,15 +124,13 @@ public class CalculatriceActivity extends AppCompatActivity {
     }
 
     private void validerReponse() {
-        if (partieTerminee) {
-            return;
-        }
+        if (partieTerminee) return;
+
         String saisie = editReponse.getText().toString().trim();
         if (saisie.isEmpty() || saisie.equals("-")) {
             Toast.makeText(this, R.string.jeu_saisie_vide, Toast.LENGTH_SHORT).show();
             return;
         }
-
         int reponse;
         try {
             reponse = Integer.parseInt(saisie);
@@ -150,33 +139,58 @@ public class CalculatriceActivity extends AppCompatActivity {
             return;
         }
 
-        if (chrono != null) {
-            chrono.cancel();
-        }
+        if (chrono != null) chrono.cancel();
 
         if (reponse == reponseAttendue) {
-            score++;
-            Toast.makeText(this, R.string.jeu_bonne_reponse, Toast.LENGTH_SHORT).show();
+            int pointsGagnes = calculerPoints();
+            score += pointsGagnes;
+
+            comboActuel++;
+            comboActif = comboActuel >= SEUIL_COMBO;
+
+            String message = pointsGagnes > 1
+                    ? getString(R.string.jeu_bonne_reponse_bonus, pointsGagnes)
+                    : getString(R.string.jeu_bonne_reponse);
+            Toast.makeText(this, message, Toast.LENGTH_SHORT).show();
             flash(ContextCompat.getColor(this, R.color.feedback_correct));
             mettreAJourStatut();
             genererQuestion();
         } else {
             Toast.makeText(this, R.string.jeu_mauvaise_reponse, Toast.LENGTH_SHORT).show();
+            reinitialiserCombo();
             perdreVie();
         }
     }
 
-    /** Retire une vie, joue le feedback d'erreur et enchaîne ou termine. */
+    /**
+     * Calcule les points pour une bonne réponse.
+     * Base : 1 pt. Combo actif (×2) : +1 pt. Bonus rapidité selon temps restant.
+     *   > 66 % du temps restant → +1 pt
+     *   > 33 % du temps restant → rien
+     */
+    private int calculerPoints() {
+        int base = comboActif ? 2 : 1;
+
+        int progres = barreTemps.getProgress();
+        int bonusRapidite = 0;
+        if (progres > BARRE_MAX * 2 / 3) {
+            bonusRapidite = 1;
+        }
+        return base + bonusRapidite;
+    }
+
+    private void reinitialiserCombo() {
+        comboActuel = 0;
+        comboActif = false;
+    }
+
     private void perdreVie() {
         vies--;
         flash(ContextCompat.getColor(this, R.color.feedback_wrong));
         vibrer();
         mettreAJourStatut();
-        if (vies <= 0) {
-            finDePartie();
-        } else {
-            genererQuestion();
-        }
+        if (vies <= 0) finDePartie();
+        else genererQuestion();
     }
 
     private void mettreAJourStatut() {
@@ -186,9 +200,18 @@ public class CalculatriceActivity extends AppCompatActivity {
         }
         textViewVies.setText(coeurs.toString());
         textViewScore.setText(getString(R.string.jeu_score, score));
+
+        if (comboActif) {
+            textViewCombo.setText(getString(R.string.jeu_combo));
+            textViewCombo.setVisibility(View.VISIBLE);
+        } else if (comboActuel > 0) {
+            textViewCombo.setText(getString(R.string.jeu_combo_progression, comboActuel, SEUIL_COMBO));
+            textViewCombo.setVisibility(View.VISIBLE);
+        } else {
+            textViewCombo.setVisibility(View.INVISIBLE);
+        }
     }
 
-    /** Flash de couleur sur le fond de l'écran (vert/rouge) qui s'estompe. */
     private void flash(int couleur) {
         ValueAnimator anim = ValueAnimator.ofObject(
                 new ArgbEvaluator(), couleur, Color.TRANSPARENT);
@@ -203,12 +226,9 @@ public class CalculatriceActivity extends AppCompatActivity {
         }
     }
 
-    /** Plus de vie : on demande le nom puis on enregistre le score. */
     private void finDePartie() {
         partieTerminee = true;
-        if (chrono != null) {
-            chrono.cancel();
-        }
+        if (chrono != null) chrono.cancel();
 
         final EditText editNom = new EditText(this);
         editNom.setInputType(InputType.TYPE_CLASS_TEXT);
@@ -221,11 +241,11 @@ public class CalculatriceActivity extends AppCompatActivity {
                 .setCancelable(false)
                 .setPositiveButton(R.string.game_over_enregistrer, (dialog, which) -> {
                     String nom = editNom.getText().toString().trim();
-                    if (nom.isEmpty()) {
-                        nom = getString(R.string.game_over_nom_defaut);
-                    }
+                    if (nom.isEmpty()) nom = getString(R.string.game_over_nom_defaut);
                     dbHelper.ajouterScore(nom, score);
+
                     Intent intent = new Intent(this, HistoriqueActivity.class);
+                    intent.putExtra(HistoriqueActivity.EXTRA_DERNIER_SCORE, score);
                     startActivity(intent);
                     finish();
                 })
@@ -235,8 +255,6 @@ public class CalculatriceActivity extends AppCompatActivity {
     @Override
     protected void onDestroy() {
         super.onDestroy();
-        if (chrono != null) {
-            chrono.cancel();
-        }
+        if (chrono != null) chrono.cancel();
     }
 }

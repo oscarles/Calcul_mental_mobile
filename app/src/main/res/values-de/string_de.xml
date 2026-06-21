@@ -11,8 +11,11 @@
     <string name="jeu_saisie_hint">Deine Antwort</string>
     <string name="jeu_valider">Bestätigen</string>
     <string name="jeu_bonne_reponse">Richtige Antwort!</string>
+    <string name="jeu_bonne_reponse_bonus">Richtige Antwort! +%1$d Pkt.</string>
     <string name="jeu_mauvaise_reponse">Falsche Antwort!</string>
     <string name="jeu_temps_ecoule">Zeit abgelaufen!</string>
+    <string name="jeu_combo">🔥 ×2 COMBO!</string>
+    <string name="jeu_combo_progression">%1$d / %2$d 🔥</string>
     <string name="jeu_saisie_vide">Gib eine Antwort ein</string>
     <string name="jeu_saisie_invalide">Ungültige Antwort</string>
 
@@ -26,7 +29,7 @@
     <!-- Bestenliste -->
     <string name="historique_titre">Bestenliste</string>
     <string name="historique_vide">Noch keine Punkte</string>
-    <string name="historique_ligne">%1$d. %2$s — %3$d</string>
+    <string name="historique_ligne">%1$s %2$s — %3$d Pkt.</string>
     <string name="historique_accueil">Zurück zum Hauptmenü</string>
 
 </resources>

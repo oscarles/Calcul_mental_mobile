@@ -1,13 +1,19 @@
 package com.example.myapplication;
 
+import android.content.Context;
 import android.content.Intent;
+import android.graphics.Color;
 import android.os.Bundle;
+import android.view.View;
+import android.view.ViewGroup;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.ListView;
 import android.widget.TextView;
 
 import androidx.activity.EdgeToEdge;
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
@@ -16,11 +22,10 @@ import androidx.core.view.WindowInsetsCompat;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Page classement : affiche les 10 meilleurs scores (nom + score) dans l'ordre
- * décroissant, lus depuis la base SQLite.
- */
 public class HistoriqueActivity extends AppCompatActivity {
+
+    public static final String EXTRA_DERNIER_SCORE = "dernier_score";
+    private static final String[] MEDAILLES = {"🥇", "🥈", "🥉"};
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -33,8 +38,10 @@ public class HistoriqueActivity extends AppCompatActivity {
             return insets;
         });
 
+        int dernierScore = getIntent().getIntExtra(EXTRA_DERNIER_SCORE, -1);
+
         ListView listeScores = findViewById(R.id.liste_scores);
-        TextView texteVide = findViewById(R.id.text_vide);
+        TextView texteVide   = findViewById(R.id.text_vide);
 
         Button boutonAccueil = findViewById(R.id.bouton_accueil);
         boutonAccueil.setOnClickListener(v -> {
@@ -55,14 +62,34 @@ public class HistoriqueActivity extends AppCompatActivity {
         }
 
         List<String> lignes = new ArrayList<>();
-        int rang = 1;
-        for (ScoreDbHelper.ScoreEntry entry : scores) {
-            lignes.add(getString(R.string.historique_ligne, rang, entry.nom, entry.score));
-            rang++;
+        List<Boolean> estDernierScore = new ArrayList<>();
+
+        for (int i = 0; i < scores.size(); i++) {
+            ScoreDbHelper.ScoreEntry entry = scores.get(i);
+            String medaille = i < MEDAILLES.length ? MEDAILLES[i] : (i + 1) + ".";
+            lignes.add(getString(R.string.historique_ligne, medaille, entry.nom, entry.score));
+            estDernierScore.add(dernierScore >= 0 && entry.score == dernierScore);
         }
 
-        ArrayAdapter<String> adapter = new ArrayAdapter<>(
-                this, android.R.layout.simple_list_item_1, lignes);
+        ArrayAdapter<String> adapter = new ArrayAdapter<String>(
+                this, android.R.layout.simple_list_item_1, lignes) {
+            @NonNull
+            @Override
+            public View getView(int position, @Nullable View convertView,
+                                @NonNull ViewGroup parent) {
+                View vue = super.getView(position, convertView, parent);
+                if (estDernierScore.get(position)) {
+                    vue.setBackgroundColor(Color.parseColor("#33C4A000"));
+                    ((TextView) vue.findViewById(android.R.id.text1))
+                            .setTextColor(Color.parseColor("#C4A000"));
+                } else {
+                    vue.setBackgroundColor(Color.TRANSPARENT);
+                    ((TextView) vue.findViewById(android.R.id.text1))
+                            .setTextColor(Color.GRAY);
+                }
+                return vue;
+            }
+        };
         listeScores.setAdapter(adapter);
     }
 }

@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- Hauptmenü -->
+    <string name="menu_titre">Kopfrechnen</string>
+    <string name="text_bouton_calulatrice">Spielen</string>
+    <string name="text_bouton_historique">Bestenliste</string>
+
+    <!-- Spielbildschirm -->
+    <string name="jeu_score">Punkte: %1$d</string>
+    <string name="jeu_saisie_hint">Deine Antwort</string>
+    <string name="jeu_valider">Bestätigen</string>
+    <string name="jeu_bonne_reponse">Richtige Antwort!</string>
+    <string name="jeu_mauvaise_reponse">Falsche Antwort!</string>
+    <string name="jeu_temps_ecoule">Zeit abgelaufen!</string>
+    <string name="jeu_saisie_vide">Gib eine Antwort ein</string>
+    <string name="jeu_saisie_invalide">Ungültige Antwort</string>
+
+    <!-- Spielende -->
+    <string name="game_over_titre">Spiel beendet</string>
+    <string name="game_over_message">Deine Punkte: %1$d. Gib deinen Namen ein:</string>
+    <string name="game_over_nom_hint">Dein Name</string>
+    <string name="game_over_nom_defaut">Anonym</string>
+    <string name="game_over_enregistrer">Speichern</string>
+
+    <!-- Bestenliste -->
+    <string name="historique_titre">Bestenliste</string>
+    <string name="historique_vide">Noch keine Punkte</string>
+    <string name="historique_ligne">%1$d. %2$s — %3$d</string>
+    <string name="historique_accueil">Zurück zum Hauptmenü</string>
+
+</resources>

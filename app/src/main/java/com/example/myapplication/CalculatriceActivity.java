@@ -1,0 +1,242 @@
+package com.example.myapplication;
+
+import android.animation.ArgbEvaluator;
+import android.animation.ValueAnimator;
+import android.content.Context;
+import android.content.Intent;
+import android.graphics.Color;
+import android.os.Bundle;
+import android.os.CountDownTimer;
+import android.os.VibrationEffect;
+import android.os.Vibrator;
+import android.os.VibratorManager;
+import android.text.InputType;
+import android.view.View;
+import android.view.inputmethod.EditorInfo;
+import android.widget.Button;
+import android.widget.EditText;
+import android.widget.TextView;
+import android.widget.Toast;
+
+import androidx.activity.EdgeToEdge;
+import androidx.appcompat.app.AlertDialog;
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.content.ContextCompat;
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
+
+import com.google.android.material.progressindicator.LinearProgressIndicator;
+
+/**
+ * Écran de jeu : calculs aléatoires (les 4 opérations), saisie de la réponse,
+ * chrono par calcul, feedback couleur + vibration, gestion des vies (cœurs) et
+ * du score. À la fin de la partie, on enregistre le score en base SQLite.
+ */
+public class CalculatriceActivity extends AppCompatActivity {
+
+    private static final int VIES_DEPART = 3;
+    private static final long TEMPS_PAR_CALCUL_MS = 8000L;
+    private static final int BARRE_MAX = 1000;
+
+    private View rootJeu;
+    private TextView textViewVies;
+    private TextView textViewScore;
+    private TextView textViewQuestion;
+    private EditText editReponse;
+    private LinearProgressIndicator barreTemps;
+
+    private final GenerateurCalcul generateur = new GenerateurCalcul();
+    private ScoreDbHelper dbHelper;
+    private Vibrator vibrator;
+    private CountDownTimer chrono;
+
+    private int vies = VIES_DEPART;
+    private int score = 0;
+    private int reponseAttendue = 0;
+    private boolean partieTerminee = false;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        EdgeToEdge.enable(this);
+        setContentView(R.layout.activity_calculatrice);
+
+        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
+            Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
+            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
+            return insets;
+        });
+
+        dbHelper = new ScoreDbHelper(this);
+        VibratorManager vm = (VibratorManager) getSystemService(Context.VIBRATOR_MANAGER_SERVICE);
+        if (vm != null) {
+            vibrator = vm.getDefaultVibrator();
+        }
+
+        rootJeu = findViewById(R.id.root_jeu);
+        textViewVies = findViewById(R.id.text_vies);
+        textViewScore = findViewById(R.id.text_score);
+        textViewQuestion = findViewById(R.id.text_question);
+        editReponse = findViewById(R.id.edit_reponse);
+        barreTemps = findViewById(R.id.time_bar);
+        Button boutonValider = findViewById(R.id.bouton_valider);
+
+        boutonValider.setOnClickListener(v -> validerReponse());
+        editReponse.setOnEditorActionListener((v, actionId, event) -> {
+            if (actionId == EditorInfo.IME_ACTION_DONE) {
+                validerReponse();
+                return true;
+            }
+            return false;
+        });
+
+        mettreAJourStatut();
+        genererQuestion();
+    }
+
+    /** Génère un calcul aléatoire parmi les 4 opérations puis lance le chrono. */
+    private void genererQuestion() {
+        GenerateurCalcul.Calcul calcul = generateur.genererCalcul();
+        reponseAttendue = calcul.reponse;
+
+        textViewQuestion.setText(calcul.affichage());
+        editReponse.setText("");
+        editReponse.requestFocus();
+        demarrerChrono();
+    }
+
+    /** (Re)lance le compte à rebours pour le calcul courant. */
+    private void demarrerChrono() {
+        if (chrono != null) {
+            chrono.cancel();
+        }
+        barreTemps.setProgress(BARRE_MAX);
+        chrono = new CountDownTimer(TEMPS_PAR_CALCUL_MS, 30L) {
+            @Override
+            public void onTick(long millisUntilFinished) {
+                int progres = (int) (millisUntilFinished * BARRE_MAX / TEMPS_PAR_CALCUL_MS);
+                barreTemps.setProgress(progres);
+            }
+
+            @Override
+            public void onFinish() {
+                barreTemps.setProgress(0);
+                if (!partieTerminee) {
+                    Toast.makeText(CalculatriceActivity.this,
+                            R.string.jeu_temps_ecoule, Toast.LENGTH_SHORT).show();
+                    perdreVie();
+                }
+            }
+        };
+        chrono.start();
+    }
+
+    private void validerReponse() {
+        if (partieTerminee) {
+            return;
+        }
+        String saisie = editReponse.getText().toString().trim();
+        if (saisie.isEmpty() || saisie.equals("-")) {
+            Toast.makeText(this, R.string.jeu_saisie_vide, Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        int reponse;
+        try {
+            reponse = Integer.parseInt(saisie);
+        } catch (NumberFormatException e) {
+            Toast.makeText(this, R.string.jeu_saisie_invalide, Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        if (chrono != null) {
+            chrono.cancel();
+        }
+
+        if (reponse == reponseAttendue) {
+            score++;
+            Toast.makeText(this, R.string.jeu_bonne_reponse, Toast.LENGTH_SHORT).show();
+            flash(ContextCompat.getColor(this, R.color.feedback_correct));
+            mettreAJourStatut();
+            genererQuestion();
+        } else {
+            Toast.makeText(this, R.string.jeu_mauvaise_reponse, Toast.LENGTH_SHORT).show();
+            perdreVie();
+        }
+    }
+
+    /** Retire une vie, joue le feedback d'erreur et enchaîne ou termine. */
+    private void perdreVie() {
+        vies--;
+        flash(ContextCompat.getColor(this, R.color.feedback_wrong));
+        vibrer();
+        mettreAJourStatut();
+        if (vies <= 0) {
+            finDePartie();
+        } else {
+            genererQuestion();
+        }
+    }
+
+    private void mettreAJourStatut() {
+        StringBuilder coeurs = new StringBuilder();
+        for (int i = 0; i < VIES_DEPART; i++) {
+            coeurs.append(i < vies ? "❤️" : "🤍");
+        }
+        textViewVies.setText(coeurs.toString());
+        textViewScore.setText(getString(R.string.jeu_score, score));
+    }
+
+    /** Flash de couleur sur le fond de l'écran (vert/rouge) qui s'estompe. */
+    private void flash(int couleur) {
+        ValueAnimator anim = ValueAnimator.ofObject(
+                new ArgbEvaluator(), couleur, Color.TRANSPARENT);
+        anim.setDuration(450);
+        anim.addUpdateListener(a -> rootJeu.setBackgroundColor((int) a.getAnimatedValue()));
+        anim.start();
+    }
+
+    private void vibrer() {
+        if (vibrator != null && vibrator.hasVibrator()) {
+            vibrator.vibrate(VibrationEffect.createOneShot(150, VibrationEffect.DEFAULT_AMPLITUDE));
+        }
+    }
+
+    /** Plus de vie : on demande le nom puis on enregistre le score. */
+    private void finDePartie() {
+        partieTerminee = true;
+        if (chrono != null) {
+            chrono.cancel();
+        }
+
+        final EditText editNom = new EditText(this);
+        editNom.setInputType(InputType.TYPE_CLASS_TEXT);
+        editNom.setHint(R.string.game_over_nom_hint);
+
+        new AlertDialog.Builder(this)
+                .setTitle(R.string.game_over_titre)
+                .setMessage(getString(R.string.game_over_message, score))
+                .setView(editNom)
+                .setCancelable(false)
+                .setPositiveButton(R.string.game_over_enregistrer, (dialog, which) -> {
+                    String nom = editNom.getText().toString().trim();
+                    if (nom.isEmpty()) {
+                        nom = getString(R.string.game_over_nom_defaut);
+                    }
+                    dbHelper.ajouterScore(nom, score);
+                    Intent intent = new Intent(this, HistoriqueActivity.class);
+                    startActivity(intent);
+                    finish();
+                })
+                .show();
+    }
+
+    @Override
+    protected void onDestroy() {
+        super.onDestroy();
+        if (chrono != null) {
+            chrono.cancel();
+        }
+    }
+}

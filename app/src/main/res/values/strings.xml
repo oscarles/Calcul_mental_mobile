@@ -1,0 +1,48 @@
+<resources>
+    <string name="app_name" translatable="false">My Application</string>
+
+    <!-- Menu principal -->
+    <string name="menu_titre">Calcul Mental</string>
+    <string name="text_bouton_calulatrice">Jouer</string>
+    <string name="text_bouton_historique">Meilleurs scores</string>
+
+    <!-- Écran de jeu -->
+    <string name="jeu_score">Score : %1$d</string>
+    <string name="jeu_saisie_hint">Votre réponse</string>
+    <string name="jeu_valider">Valider</string>
+    <string name="jeu_bonne_reponse">Bonne réponse !</string>
+    <string name="jeu_mauvaise_reponse">Mauvaise réponse !</string>
+    <string name="jeu_temps_ecoule">Temps écoulé !</string>
+    <string name="jeu_saisie_vide">Saisissez une réponse</string>
+    <string name="jeu_saisie_invalide">Réponse invalide</string>
+
+    <!-- Fin de partie -->
+    <string name="game_over_titre">Partie terminée</string>
+    <string name="game_over_message">Votre score : %1$d. Entrez votre nom :</string>
+    <string name="game_over_nom_hint">Votre nom</string>
+    <string name="game_over_nom_defaut">Anonyme</string>
+    <string name="game_over_enregistrer">Enregistrer</string>
+
+    <!-- Classement -->
+    <string name="historique_titre">Meilleurs scores</string>
+    <string name="historique_vide">Aucun score pour le moment</string>
+    <string name="historique_ligne">%1$d. %2$s — %3$d</string>
+    <string name="historique_accueil">Retour à l\'accueil</string>
+
+    <!-- Boutons chiffres (conservés) -->
+    <string name="texte_boutons_plus" translatable="false">+</string>
+    <string name="texte_boutons_moins" translatable="false">-</string>
+    <string name="texte_boutons_multiplie" translatable="false">X</string>
+    <string name="texte_boutons_diviser" translatable="false">÷</string>
+    <string name="texte_boutons_zero" translatable="false">0</string>
+    <string name="texte_boutons_un" translatable="false">1</string>
+    <string name="texte_boutons_deux" translatable="false">2</string>
+    <string name="texte_boutons_trois" translatable="false">3</string>
+    <string name="texte_boutons_quatre" translatable="false">4</string>
+    <string name="texte_boutons_cinq" translatable="false">5</string>
+    <string name="texte_boutons_six" translatable="false">6</string>
+    <string name="texte_boutons_sept" translatable="false">7</string>
+    <string name="texte_boutons_huit" translatable="false">8</string>
+    <string name="texte_boutons_neuf" translatable="false">9</string>
+
+</resources>

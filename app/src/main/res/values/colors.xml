@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="black">#FF000000</color>
+    <color name="white">#FFFFFFFF</color>
+
+    <!-- Palette de marque -->
+    <color name="brand_primary">#6C4DF6</color>
+    <color name="brand_primary_container">#E5DEFF</color>
+    <color name="brand_secondary">#00C2A8</color>
+
+    <!-- Feedback (avec transparence pour le flash) -->
+    <color name="feedback_correct">#804CAF50</color>
+    <color name="feedback_wrong">#80F44336</color>
+    <color name="time_bar">#FF6D00</color>
+</resources>

@@ -6,6 +6,7 @@
         <item name="colorPrimaryContainer">@color/brand_primary_container</item>
         <item name="colorSecondary">@color/brand_secondary</item>
         <item name="android:statusBarColor">?attr/colorPrimary</item>
+        <item name="android:windowBackground">@drawable/bg_gradient</item>
     </style>
 
     <style name="Theme.MyApplication" parent="Base.Theme.MyApplication" />

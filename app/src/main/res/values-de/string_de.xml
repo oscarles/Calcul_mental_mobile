@@ -3,6 +3,8 @@
 
     <!-- Hauptmenü -->
     <string name="menu_titre">Kopfrechnen</string>
+    <string name="son_actif">🔊</string>
+    <string name="son_coupe">🔇</string>
     <string name="text_bouton_calulatrice">Spielen</string>
     <string name="text_bouton_historique">Bestenliste</string>
 

@@ -3,6 +3,8 @@
 
     <!-- Menu principal -->
     <string name="menu_titre">Calcul Mental</string>
+    <string name="son_actif">🔊</string>
+    <string name="son_coupe">🔇</string>
     <string name="text_bouton_calulatrice">Jouer</string>
     <string name="text_bouton_historique">Meilleurs scores</string>
 

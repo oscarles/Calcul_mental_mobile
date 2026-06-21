@@ -45,6 +45,7 @@ public class CalculatriceActivity extends AppCompatActivity {
 
     private final GenerateurCalcul generateur = new GenerateurCalcul();
     private ScoreDbHelper dbHelper;
+    private SoundManager soundManager;
     private Vibrator vibrator;
     private CountDownTimer chrono;
 
@@ -69,6 +70,7 @@ public class CalculatriceActivity extends AppCompatActivity {
         });
 
         dbHelper = new ScoreDbHelper(this);
+        soundManager = new SoundManager(this);
         VibratorManager vm = (VibratorManager) getSystemService(Context.VIBRATOR_MANAGER_SERVICE);
         if (vm != null) vibrator = vm.getDefaultVibrator();
 
@@ -146,7 +148,14 @@ public class CalculatriceActivity extends AppCompatActivity {
             score += pointsGagnes;
 
             comboActuel++;
+            boolean comboVientDactiver = comboActuel == SEUIL_COMBO;
             comboActif = comboActuel >= SEUIL_COMBO;
+
+            if (comboVientDactiver) {
+                soundManager.jouerCombo();
+            } else {
+                soundManager.jouerBonneReponse();
+            }
 
             String message = pointsGagnes > 1
                     ? getString(R.string.jeu_bonne_reponse_bonus, pointsGagnes)
@@ -186,6 +195,7 @@ public class CalculatriceActivity extends AppCompatActivity {
 
     private void perdreVie() {
         vies--;
+        soundManager.jouerErreur();
         flash(ContextCompat.getColor(this, R.color.feedback_wrong));
         vibrer();
         mettreAJourStatut();
@@ -229,6 +239,7 @@ public class CalculatriceActivity extends AppCompatActivity {
     private void finDePartie() {
         partieTerminee = true;
         if (chrono != null) chrono.cancel();
+        soundManager.jouerGameOver();
 
         final EditText editNom = new EditText(this);
         editNom.setInputType(InputType.TYPE_CLASS_TEXT);
@@ -256,5 +267,6 @@ public class CalculatriceActivity extends AppCompatActivity {
     protected void onDestroy() {
         super.onDestroy();
         if (chrono != null) chrono.cancel();
+        soundManager.liberer();
     }
 }

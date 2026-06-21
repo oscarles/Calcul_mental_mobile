@@ -1,6 +1,5 @@
 package com.example.myapplication;
 
-import android.content.Context;
 import android.content.Intent;
 import android.graphics.Color;
 import android.os.Bundle;
@@ -19,7 +18,6 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
-import java.util.ArrayList;
 import java.util.List;
 
 public class HistoriqueActivity extends AppCompatActivity {
@@ -61,35 +59,42 @@ public class HistoriqueActivity extends AppCompatActivity {
             return;
         }
 
-        List<String> lignes = new ArrayList<>();
-        List<Boolean> estDernierScore = new ArrayList<>();
+        ArrayAdapter<ScoreDbHelper.ScoreEntry> adapter =
+                new ArrayAdapter<ScoreDbHelper.ScoreEntry>(
+                        this, android.R.layout.simple_list_item_2, scores) {
 
-        for (int i = 0; i < scores.size(); i++) {
-            ScoreDbHelper.ScoreEntry entry = scores.get(i);
-            String medaille = i < MEDAILLES.length ? MEDAILLES[i] : (i + 1) + ".";
-            lignes.add(getString(R.string.historique_ligne, medaille, entry.nom, entry.score));
-            estDernierScore.add(dernierScore >= 0 && entry.score == dernierScore);
-        }
-
-        ArrayAdapter<String> adapter = new ArrayAdapter<String>(
-                this, android.R.layout.simple_list_item_1, lignes) {
             @NonNull
             @Override
             public View getView(int position, @Nullable View convertView,
                                 @NonNull ViewGroup parent) {
                 View vue = super.getView(position, convertView, parent);
-                if (estDernierScore.get(position)) {
+                TextView text1 = vue.findViewById(android.R.id.text1);
+                TextView text2 = vue.findViewById(android.R.id.text2);
+
+                ScoreDbHelper.ScoreEntry entry = scores.get(position);
+                String medaille = position < MEDAILLES.length
+                        ? MEDAILLES[position] : (position + 1) + ".";
+
+                text1.setText(getString(R.string.historique_ligne,
+                        medaille, entry.nom, entry.score));
+                text2.setText(entry.date.isEmpty()
+                        ? "" : "📅 " + entry.date);
+
+                boolean estDernier = dernierScore >= 0
+                        && entry.score == dernierScore;
+                if (estDernier) {
                     vue.setBackgroundColor(Color.parseColor("#33C4A000"));
-                    ((TextView) vue.findViewById(android.R.id.text1))
-                            .setTextColor(Color.parseColor("#C4A000"));
+                    text1.setTextColor(Color.parseColor("#C4A000"));
+                    text2.setTextColor(Color.parseColor("#C4A000"));
                 } else {
                     vue.setBackgroundColor(Color.TRANSPARENT);
-                    ((TextView) vue.findViewById(android.R.id.text1))
-                            .setTextColor(Color.GRAY);
+                    text1.setTextColor(Color.DKGRAY);
+                    text2.setTextColor(Color.GRAY);
                 }
                 return vue;
             }
         };
+
         listeScores.setAdapter(adapter);
     }
 }

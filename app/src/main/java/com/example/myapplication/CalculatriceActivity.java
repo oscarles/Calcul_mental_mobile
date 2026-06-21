@@ -38,6 +38,7 @@ public class CalculatriceActivity extends AppCompatActivity {
     private TextView textViewScore;
     private TextView textViewQuestion;
     private TextView textViewCombo;
+    private TextView textPointsFlottants;
     private EditText editReponse;
     private LinearProgressIndicator barreTemps;
 
@@ -78,7 +79,8 @@ public class CalculatriceActivity extends AppCompatActivity {
         textViewQuestion = findViewById(R.id.text_question);
         textViewCombo  = findViewById(R.id.text_combo);
         editReponse    = findViewById(R.id.edit_reponse);
-        barreTemps     = findViewById(R.id.time_bar);
+        barreTemps          = findViewById(R.id.time_bar);
+        textPointsFlottants = findViewById(R.id.text_points_flottants);
         Button boutonValider = findViewById(R.id.bouton_valider);
 
         boutonValider.setOnClickListener(v -> validerReponse());
@@ -166,6 +168,7 @@ public class CalculatriceActivity extends AppCompatActivity {
                     ? getString(R.string.jeu_bonne_reponse_bonus, pointsGagnes)
                     : getString(R.string.jeu_bonne_reponse);
             Toast.makeText(this, message, Toast.LENGTH_SHORT).show();
+            animerPointsFlottants(pointsGagnes);
             flash(ContextCompat.getColor(this, R.color.feedback_correct));
             mettreAJourStatut();
             genererQuestion();
@@ -225,6 +228,20 @@ public class CalculatriceActivity extends AppCompatActivity {
         } else {
             textViewCombo.setVisibility(View.INVISIBLE);
         }
+    }
+
+    /** "+X" qui monte et disparaît au-dessus de la question. */
+    private void animerPointsFlottants(int points) {
+        textPointsFlottants.setText("+" + points);
+        textPointsFlottants.setAlpha(1f);
+        textPointsFlottants.setTranslationY(0f);
+        textPointsFlottants.setVisibility(View.VISIBLE);
+        textPointsFlottants.animate()
+                .alpha(0f)
+                .translationY(-220f)
+                .setDuration(900)
+                .withEndAction(() -> textPointsFlottants.setVisibility(View.INVISIBLE))
+                .start();
     }
 
     private void flash(int couleur) {

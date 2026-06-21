@@ -7,6 +7,22 @@
     android:layout_height="match_parent"
     tools:context=".CalculatriceActivity">
 
+    <!-- Points flottants animés ("+2", "+3"…) -->
+    <TextView
+        android:id="@+id/text_points_flottants"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:textSize="32sp"
+        android:textStyle="bold"
+        android:textColor="?attr/colorPrimary"
+        android:visibility="invisible"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintVertical_bias="0.42"
+        tools:text="+3" />
+
     <LinearLayout
         android:id="@+id/root_jeu"
         android:layout_width="match_parent"

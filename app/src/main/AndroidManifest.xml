@@ -17,6 +17,9 @@
             android:name=".HistoriqueActivity"
             android:exported="false" />
         <activity
+            android:name=".GameOverActivity"
+            android:exported="false" />
+        <activity
             android:name=".CalculatriceActivity"
             android:exported="false" />
         <activity

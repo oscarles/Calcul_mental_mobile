@@ -62,6 +62,35 @@ public class GenerateurCalculTest {
         }
     }
 
+    /** La difficulté augmente avec le score : les nombres sont plus grands. */
+    @Test
+    public void difficulte_augmente_avec_le_score() {
+        assertEquals(0, GenerateurCalcul.getNiveau(0));
+        assertEquals(0, GenerateurCalcul.getNiveau(9));
+        assertEquals(1, GenerateurCalcul.getNiveau(10));
+        assertEquals(1, GenerateurCalcul.getNiveau(24));
+        assertEquals(2, GenerateurCalcul.getNiveau(25));
+        assertEquals(2, GenerateurCalcul.getNiveau(49));
+        assertEquals(3, GenerateurCalcul.getNiveau(50));
+        assertEquals(3, GenerateurCalcul.getNiveau(999));
+    }
+
+    /** La division reste entière quelle que soit la difficulté. */
+    @Test
+    public void division_reste_entiere_a_tous_les_niveaux() {
+        int[] scores = {0, 10, 25, 50};
+        for (int score : scores) {
+            GenerateurCalcul gen = new GenerateurCalcul(new Random(score));
+            for (int i = 0; i < 2000; i++) {
+                GenerateurCalcul.Calcul c = gen.genererCalcul(score);
+                if (c.operateur == '/') {
+                    assertTrue("Division non entière niveau " + GenerateurCalcul.getNiveau(score),
+                            c.gauche % c.droite == 0);
+                }
+            }
+        }
+    }
+
     /** Les 4 opérations doivent bien pouvoir apparaître. */
     @Test
     public void lesQuatreOperations_apparaissent() {

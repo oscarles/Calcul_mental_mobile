@@ -23,10 +23,12 @@
 
     <!-- Game over -->
     <string name="game_over_titre">Game Over</string>
-    <string name="game_over_message">Your score: %1$d. Enter your name:</string>
+    <string name="game_over_pts">points</string>
+    <string name="game_over_nom_label">Enter your name:</string>
     <string name="game_over_nom_hint">Your name</string>
     <string name="game_over_nom_defaut">Anonymous</string>
-    <string name="game_over_enregistrer">Save</string>
+    <string name="game_over_enregistrer">Save my score</string>
+    <string name="jeu_niveau_up">⬆️ Level %1$d — harder now!</string>
 
     <!-- High scores -->
     <string name="historique_titre">High Scores</string>

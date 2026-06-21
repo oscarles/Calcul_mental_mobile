@@ -23,10 +23,12 @@
 
     <!-- Fin de partie -->
     <string name="game_over_titre">Partie terminée</string>
-    <string name="game_over_message">Votre score : %1$d. Entrez votre nom :</string>
+    <string name="game_over_pts">points</string>
+    <string name="game_over_nom_label">Entrez votre nom :</string>
     <string name="game_over_nom_hint">Votre nom</string>
     <string name="game_over_nom_defaut">Anonyme</string>
-    <string name="game_over_enregistrer">Enregistrer</string>
+    <string name="game_over_enregistrer">Enregistrer mon score</string>
+    <string name="jeu_niveau_up">⬆️ Niveau %1$d — les calculs deviennent plus durs !</string>
 
     <!-- Classement -->
     <string name="historique_titre">Meilleurs scores</string>

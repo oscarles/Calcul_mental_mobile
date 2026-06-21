@@ -10,7 +10,6 @@ import android.os.CountDownTimer;
 import android.os.VibrationEffect;
 import android.os.Vibrator;
 import android.os.VibratorManager;
-import android.text.InputType;
 import android.view.View;
 import android.view.inputmethod.EditorInfo;
 import android.widget.Button;
@@ -19,7 +18,6 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
-import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
 import androidx.core.graphics.Insets;
@@ -94,7 +92,14 @@ public class CalculatriceActivity extends AppCompatActivity {
     }
 
     private void genererQuestion() {
-        GenerateurCalcul.Calcul calcul = generateur.genererCalcul();
+        int niveauAvant = GenerateurCalcul.getNiveau(score > 0 ? score - 1 : 0);
+        int niveauActuel = GenerateurCalcul.getNiveau(score);
+        if (score > 0 && niveauActuel > niveauAvant) {
+            Toast.makeText(this, getString(R.string.jeu_niveau_up, niveauActuel + 1),
+                    Toast.LENGTH_SHORT).show();
+        }
+
+        GenerateurCalcul.Calcul calcul = generateur.genererCalcul(score);
         reponseAttendue = calcul.reponse;
         textViewQuestion.setText(calcul.affichage());
         editReponse.setText("");
@@ -241,26 +246,10 @@ public class CalculatriceActivity extends AppCompatActivity {
         if (chrono != null) chrono.cancel();
         soundManager.jouerGameOver();
 
-        final EditText editNom = new EditText(this);
-        editNom.setInputType(InputType.TYPE_CLASS_TEXT);
-        editNom.setHint(R.string.game_over_nom_hint);
-
-        new AlertDialog.Builder(this)
-                .setTitle(R.string.game_over_titre)
-                .setMessage(getString(R.string.game_over_message, score))
-                .setView(editNom)
-                .setCancelable(false)
-                .setPositiveButton(R.string.game_over_enregistrer, (dialog, which) -> {
-                    String nom = editNom.getText().toString().trim();
-                    if (nom.isEmpty()) nom = getString(R.string.game_over_nom_defaut);
-                    dbHelper.ajouterScore(nom, score);
-
-                    Intent intent = new Intent(this, HistoriqueActivity.class);
-                    intent.putExtra(HistoriqueActivity.EXTRA_DERNIER_SCORE, score);
-                    startActivity(intent);
-                    finish();
-                })
-                .show();
+        Intent intent = new Intent(this, GameOverActivity.class);
+        intent.putExtra(GameOverActivity.EXTRA_SCORE, score);
+        startActivity(intent);
+        finish();
     }
 
     @Override

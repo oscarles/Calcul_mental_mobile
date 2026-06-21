@@ -23,10 +23,12 @@
 
     <!-- Spielende -->
     <string name="game_over_titre">Spiel beendet</string>
-    <string name="game_over_message">Deine Punkte: %1$d. Gib deinen Namen ein:</string>
+    <string name="game_over_pts">Punkte</string>
+    <string name="game_over_nom_label">Gib deinen Namen ein:</string>
     <string name="game_over_nom_hint">Dein Name</string>
     <string name="game_over_nom_defaut">Anonym</string>
-    <string name="game_over_enregistrer">Speichern</string>
+    <string name="game_over_enregistrer">Ergebnis speichern</string>
+    <string name="jeu_niveau_up">⬆️ Stufe %1$d — schwieriger!</string>
 
     <!-- Bestenliste -->
     <string name="historique_titre">Bestenliste</string>

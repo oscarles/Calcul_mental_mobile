@@ -6,8 +6,18 @@ import java.util.Random;
  * Logique métier du jeu : génération d'un calcul aléatoire parmi les
  * 4 opérations. Classe en Java pur (sans dépendance Android) afin de pouvoir
  * être testée par des tests unitaires JVM.
+ *
+ * La difficulté s'adapte au score courant (4 niveaux).
  */
 public class GenerateurCalcul {
+
+    // Plages par niveau : [add/sub max, mul/div max]
+    private static final int[][] PLAGES = {
+        {10,  5},   // niveau 0 : score 0–9
+        {25,  9},   // niveau 1 : score 10–24
+        {50, 13},   // niveau 2 : score 25–49
+        {99, 20},   // niveau 3 : score 50+
+    };
 
     /** Représente un calcul à résoudre. */
     public static class Calcul {
@@ -23,7 +33,6 @@ public class GenerateurCalcul {
             this.reponse = reponse;
         }
 
-        /** Symbole d'affichage de l'opération. */
         public String symboleAffichage() {
             switch (operateur) {
                 case '+': return "+";
@@ -34,7 +43,6 @@ public class GenerateurCalcul {
             }
         }
 
-        /** Texte affiché au joueur, ex. "7 × 8 =". */
         public String affichage() {
             return gauche + " " + symboleAffichage() + " " + droite + " =";
         }
@@ -46,36 +54,52 @@ public class GenerateurCalcul {
         this(new Random());
     }
 
-    /** Constructeur permettant d'injecter un Random (utile pour les tests). */
     public GenerateurCalcul(Random random) {
         this.random = random;
     }
 
-    /** Génère un calcul aléatoire parmi les 4 opérations. */
-    public Calcul genererCalcul() {
-        int operation = random.nextInt(4); // 0:+  1:-  2:×  3:÷
+    /** Retourne le niveau (0–3) correspondant au score. */
+    public static int getNiveau(int score) {
+        if (score < 10) return 0;
+        if (score < 25) return 1;
+        if (score < 50) return 2;
+        return 3;
+    }
+
+    /** Génère un calcul aléatoire (difficulté adaptée au score). */
+    public Calcul genererCalcul(int score) {
+        int niveau = getNiveau(score);
+        int maxAddSub = PLAGES[niveau][0];
+        int maxMulDiv = PLAGES[niveau][1];
+
+        int operation = random.nextInt(4);
         switch (operation) {
             case 0: { // addition
-                int a = 1 + random.nextInt(50);
-                int b = 1 + random.nextInt(50);
+                int a = 1 + random.nextInt(maxAddSub);
+                int b = 1 + random.nextInt(maxAddSub);
                 return new Calcul(a, b, '+', a + b);
             }
             case 1: { // soustraction (résultat toujours positif)
-                int a = 1 + random.nextInt(50);
-                int b = 1 + random.nextInt(a); // b <= a
+                int a = 1 + random.nextInt(maxAddSub);
+                int b = 1 + random.nextInt(a);
                 return new Calcul(a, b, '-', a - b);
             }
             case 2: { // multiplication
-                int a = 1 + random.nextInt(12);
-                int b = 1 + random.nextInt(12);
+                int a = 1 + random.nextInt(maxMulDiv);
+                int b = 1 + random.nextInt(maxMulDiv);
                 return new Calcul(a, b, '*', a * b);
             }
-            default: { // division entière : on construit le dividende
-                int diviseur = 1 + random.nextInt(12);   // jamais 0
-                int quotient = 1 + random.nextInt(12);
-                int dividende = diviseur * quotient;      // divisible sans reste
+            default: { // division entière
+                int diviseur = 1 + random.nextInt(maxMulDiv);
+                int quotient = 1 + random.nextInt(maxMulDiv);
+                int dividende = diviseur * quotient;
                 return new Calcul(dividende, diviseur, '/', quotient);
             }
         }
+    }
+
+    /** Compatibilité : score 0 = niveau débutant. */
+    public Calcul genererCalcul() {
+        return genererCalcul(0);
     }
 }
